@@ -1,0 +1,130 @@
+{
+  "project": "redboy_chapter1",
+  "jungle": {
+    "dimensions_m": [
+      78,
+      78
+    ],
+    "area_m2": 6084,
+    "world_center": [
+      50,
+      0,
+      -4
+    ],
+    "total_trees": 68,
+    "total_flat_card_bushes": 48,
+    "draw_calls": 1,
+    "path_branches": [
+      "Main Flow: Gaon Chowk -> Baba Hut/Ashram -> Funny Atma Clearing -> Central Chauraha",
+      "Branch A: Blocked/Hint Dead-End Barrier (local [-7, 0, -22.5])",
+      "Branch B: Mandir Trail -> Jungle Mandir + Ratna Shrine Clearing (local [19, 0, -15])",
+      "Branch C: Dark Outer Trail -> Theater Rasta (env_theater_rasta)",
+      "Branch D: Deepest Far-Corner Trail -> Final Circular Boss Arena (local [24, 0, 22])"
+    ]
+  },
+  "peepal_tree_theater": {
+    "hosted_in": "env_theater_rasta",
+    "local_position": [
+      9.2,
+      0,
+      4.2
+    ],
+    "world_position": [
+      -14.8,
+      0,
+      0.2
+    ],
+    "story_beat": "Return path landmark where Seth ki Beti gets possessed returning from the movie"
+  },
+  "gaon_houses": {
+    "total": 9,
+    "pitched_huts": 3,
+    "terrace_houses": 6
+  },
+  "signboards": [
+    {
+      "asset_id": "prop_signboard_01_gaon_baba",
+      "position": [
+        26,
+        0,
+        2.5
+      ],
+      "front_text": "← GAON | BABA →",
+      "back_text": "← JUNGLE | CHURAHA →"
+    },
+    {
+      "asset_id": "prop_signboard_02_chauraha",
+      "position": [
+        50,
+        0,
+        -2.5
+      ],
+      "front_text": "← MANDIR | RATNA CAVE →",
+      "back_text": "← BABA | BOSS ARENA →"
+    },
+    {
+      "asset_id": "prop_signboard_03_deep_jungle",
+      "position": [
+        61,
+        0,
+        5.5
+      ],
+      "front_text": "← FINAL ARENA (DANGER)",
+      "back_text": "← THEATER RASTA →"
+    }
+  ],
+  "fog_zones": [
+    {
+      "asset_id": "fog_zone_01_gaon_baba",
+      "center": [
+        12,
+        0,
+        4
+      ],
+      "radius_m": 22,
+      "fog_color": "#131d30",
+      "fog_near_m": 20,
+      "fog_far_m": 70,
+      "unlock_trigger": "Level 1 / Start"
+    },
+    {
+      "asset_id": "fog_zone_02_chauraha_mandir",
+      "center": [
+        50,
+        0,
+        -4
+      ],
+      "radius_m": 18,
+      "fog_color": "#091124",
+      "fog_near_m": 12,
+      "fog_far_m": 46,
+      "unlock_trigger": "Diary Clue / Level Up"
+    },
+    {
+      "asset_id": "fog_zone_03_deep_jungle",
+      "center": [
+        66,
+        0,
+        10
+      ],
+      "radius_m": 19,
+      "fog_color": "#070814",
+      "fog_near_m": 7,
+      "fog_far_m": 28,
+      "unlock_trigger": "First Atma / Ratna Mission"
+    },
+    {
+      "asset_id": "fog_zone_04_bargad_boss",
+      "center": [
+        74,
+        0,
+        18
+      ],
+      "radius_m": 16,
+      "fog_color": "#1a040b",
+      "fog_near_m": 4,
+      "fog_far_m": 20,
+      "unlock_trigger": "Purnima Night / Boss Phase"
+    }
+  ]
+}

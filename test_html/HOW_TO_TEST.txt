@@ -1,0 +1,43 @@
+========================================================
+   REDBOY - CHAPTER 1  (Mobile Chrome & Desktop Test)
+========================================================
+
+HOW TO LAUNCH (Recommended - 1 Click):
+  Double-click:  START_GAME.bat
+
+OR RUN MANUALLY:
+  1. Open PowerShell / Terminal
+  2. cd "d:\2027\games flow\3d engine\test_html"
+  3. python -m http.server 8000 --bind 0.0.0.0
+
+URLS:
+  Laptop / Desktop Browser :  http://localhost:8000
+  Mobile Chrome (Same Wi-Fi): http://192.168.31.132:8000
+
+IMPORTANT:
+  - Do NOT double-click index.html directly (file:// blocks 3D .glb loading!).
+  - Make sure your phone and PC are connected to the same Wi-Fi network.
+  - If Mobile Chrome can't open the URL, allow Python in Windows Firewall
+    (Private Network) when prompted.
+
+CONTROLS:
+  Mobile Chrome (Landscape):
+    - Tap "TAP TO PLAY (FULLSCREEN)" to enter fullscreen landscape.
+    - Left Thumb : Virtual Joystick (run/walk)
+    - Right Side : Swipe/Drag to rotate camera
+    - Buttons    : TORCH, DODGE, TALK/PICK UP, RAKH, PAANI, CHANT (0/10)
+
+  Desktop Debug Controls:
+    - Move   : W / A / S / D  or  Arrow Keys
+    - Camera : Mouse drag on right side  or  Q / R
+    - Torch  : F
+    - Dodge  : Space  or  Shift
+    - Talk   : E
+    - Rakh   : 1
+    - Paani  : 2
+    - Chant  : C
+
+NOTES:
+  - All 31 .glb assets & Three.js GLTFLoader are bundled offline inside test_html/.
+  - If any single .glb ever fails to load, a labeled placeholder spawns and the
+    game still starts cleanly without hanging.

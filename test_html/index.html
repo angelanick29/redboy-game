@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Redboy — Chapter 1 (Mobile WebGL Prototype)</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Boss Attack Telegraph Flash -->
+  <div id="danger-flash" class="danger-flash hidden"></div>
+
+  <!-- Portrait Orientation Hint (Mobile) -->
+  <div id="rotate-hint" class="rotate-hint">
+    <div class="rotate-card">
+      <div class="rotate-icon">↻</div>
+      <p>Rotate your phone to <strong>Landscape</strong> for the best experience.</p>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="screen-start" class="overlay-screen">
+    <div class="start-card">
+      <div class="game-badge">DESI HORROR • CHAPTER 1</div>
+      <h1 class="game-title">REDBOY</h1>
+      <p class="game-sub">Gaon • Haveli • 10x Jungle • Purnima Night</p>
+      <div id="load-progress" class="load-progress">
+        <div class="load-bar"><div id="load-fill" class="load-fill"></div></div>
+        <span id="load-text">Loading 3D assets...</span>
+      </div>
+      <div class="start-buttons">
+        <button id="btn-play-fs" class="btn-primary" disabled>TAP TO PLAY (FULLSCREEN)</button>
+        <button id="btn-skip-intro" class="btn-secondary" disabled>SKIP INTRO &amp; START</button>
+      </div>
+      <p class="desktop-tip">Mobile: Left Joystick + Right Drag Look &nbsp;|&nbsp; Desktop: WASD • Drag/Q/E • F Torch • Space Dodge • E Interact • 1/2 Rakh/Paani • C Chant</p>
+    </div>
+  </div>
+
+  <!-- FAST STORY INTRO BEATS -->
+  <div id="screen-intro" class="overlay-screen hidden">
+    <div class="intro-card">
+      <span id="intro-step" class="intro-step">1 / 5</span>
+      <p id="intro-text" class="intro-text"></p>
+      <div class="intro-actions">
+        <button id="btn-intro-skip" class="btn-ghost">Skip Intro</button>
+        <button id="btn-intro-next" class="btn-primary sm">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: Health, Objective & Guidance -->
+    <div class="hud-top-left">
+      <div class="stat-bar-row">
+        <span class="stat-tag">HP</span>
+        <div class="hp-track"><div id="hp-fill" class="hp-fill" style="width:100%"></div></div>
+        <span id="hp-text" class="stat-num">100</span>
+      </div>
+      <div class="quest-box">
+        <div class="quest-top">
+          <span id="mission-label" class="mission-label">MISSION 1</span>
+          <span id="fog-pill" class="fog-pill">FOG: ZONE 1</span>
+        </div>
+        <div id="objective-text" class="objective-text">Meet Baba near his Hut.</div>
+        <div class="guide-row">
+          <span id="guide-arrow" class="guide-arrow">▲</span>
+          <span id="guide-dist" class="guide-dist">0m</span>
+          <span id="zone-name" class="zone-name">Gaon Chowk</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Center: Boss / Spirit Health Bar -->
+    <div id="boss-hud" class="boss-hud hidden">
+      <div class="boss-name-row">
+        <span id="boss-name">MAIN INFO ATMA</span>
+        <span id="boss-status" class="boss-status"></span>
+      </div>
+      <div class="boss-bar-track"><div id="boss-hp-fill" class="boss-bar-fill"></div></div>
+      <div id="chant-bar-wrap" class="chant-bar-wrap hidden">
+        <span>MANTRA CHANT</span>
+        <div class="chant-track"><div id="chant-fill" class="chant-fill"></div></div>
+        <span id="chant-count">0 / 10</span>
+      </div>
+    </div>
+
+    <!-- Top Right: Inventory Chips -->
+    <div class="hud-top-right">
+      <div class="inv-grid">
+        <div class="inv-chip" title="Coins">🪙 <span id="inv-coins">0</span></div>
+        <div class="inv-chip" title="Rakh Charges">🔥 <span id="inv-rakh">5</span></div>
+        <div class="inv-chip" title="Paani Charges">💧 <span id="inv-paani">5</span></div>
+        <div id="chip-diary" class="inv-chip relic locked" title="Diary">📔</div>
+        <div id="chip-mat" class="inv-chip relic locked" title="Locket Herb/Metal">🌿</div>
+        <div id="chip-ratna" class="inv-chip relic locked" title="Ratna Stone">💎</div>
+        <div id="chip-mantra" class="inv-chip relic locked" title="Mantra Book">📜</div>
+        <div id="chip-locket" class="inv-chip relic locked" title="Protection Lockets">🧿</div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="game-toast" class="game-toast hidden"></div>
+
+    <!-- Touch Camera Look Surface (Right Half) -->
+    <div id="camera-touch-zone" class="camera-touch-zone"></div>
+
+    <!-- Left Virtual Joystick -->
+    <div id="joystick-zone" class="joystick-zone">
+      <div id="joystick-base" class="joystick-base">
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Right Action Buttons Cluster -->
+    <div class="action-cluster">
+      <button id="btn-chant" class="act-btn act-chant hidden" data-action="chant">CHANT<br/><small id="btn-chant-sub">0/10</small></button>
+      <button id="btn-interact" class="act-btn act-interact hidden" data-action="interact">TALK</button>
+      <button id="btn-rakh" class="act-btn act-rakh" data-action="rakh">RAKH<br/><small id="btn-rakh-sub">5</small></button>
+      <button id="btn-paani" class="act-btn act-paani" data-action="paani">PAANI<br/><small id="btn-paani-sub">5</small></button>
+      <button id="btn-torch" class="act-btn act-torch active" data-action="torch">TORCH<br/><small>ON</small></button>
+      <button id="btn-dodge" class="act-btn act-dodge" data-action="dodge">DODGE</button>
+    </div>
+  </div>
+
+  <!-- DIALOGUE / EMOTIONAL PHOTO REVEAL CARD -->
+  <div id="dialogue-box" class="dialogue-box hidden">
+    <div id="dialogue-photo-preview" class="photo-preview hidden">
+      <div class="photo-frame-ui">
+        <div class="portrait-art">👧</div>
+        <span>Seth ki Beti</span>
+      </div>
+    </div>
+    <div class="dialogue-content">
+      <div id="dialogue-speaker" class="dialogue-speaker">Baba</div>
+      <p id="dialogue-text" class="dialogue-text"></p>
+      <button id="btn-dialogue-next" class="btn-primary sm">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ENDING & CHAPTER 2 HOOK SCREEN -->
+  <div id="screen-ending" class="overlay-screen hidden">
+    <div id="ending-card" class="ending-card">
+      <div id="ending-tag" class="game-badge warm">HAVELI CLEANSED</div>
+      <h2 id="ending-title" class="ending-title">Victory! She is Safe.</h2>
+      <p id="ending-text" class="ending-text">The golden protection lockets shatter the dark curse. Warm dawn light fills the Haveli courtyard as Seth ki Beti smiles again.</p>
+      <div id="ending-tease" class="ending-tease hidden">
+        <div class="tease-eyebrow">POST-CREDITS</div>
+        <p>"Meri ichha abhi adhuri hai...<br/><strong>Chapter 2 Coming Soon</strong>"</p>
+      </div>
+      <div class="start-buttons">
+        <button id="btn-ending-next" class="btn-primary">Watch Post-Credits →</button>
+        <button id="btn-play-again" class="btn-secondary hidden">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
