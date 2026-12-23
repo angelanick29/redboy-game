@@ -29,6 +29,8 @@ export const ASSET_MANIFEST = {
   npc_saheli: 'characters/npc_saheli.glb',
   npc_seth: 'characters/npc_seth.glb',
   npc_gaon_01: 'characters/npc_gaon_01.glb',
+  npc_gaon_02: 'characters/npc_gaon_02.glb',
+  npc_gaon_03: 'characters/npc_gaon_03.glb',
   // Ghosts & Bosses
   boss_sub_01: 'ghosts/boss_sub_01.glb',
   boss_sub_02: 'ghosts/boss_sub_02.glb',
@@ -46,6 +48,7 @@ export const ASSET_MANIFEST = {
   prop_locket_stone: 'props/prop_locket_stone.glb',
   prop_locket_final_redboy: 'props/prop_locket_final_redboy.glb',
   prop_diya: 'props/prop_diya.glb',
+  prop_paani_lota: 'props/prop_paani_lota.glb',
   prop_signboard_01_gaon_baba: 'props/prop_signboard_01_gaon_baba.glb',
   prop_signboard_02_chauraha: 'props/prop_signboard_02_chauraha.glb',
   prop_signboard_03_deep_jungle: 'props/prop_signboard_03_deep_jungle.glb'
@@ -54,6 +57,11 @@ export const ASSET_MANIFEST = {
 const loader = new GLTFLoader();
 const cache = new Map();
 export const failedAssets = [];
+let maxAnisotropy = 4;
+
+export function setMaxAnisotropy(val) {
+  maxAnisotropy = Math.max(1, Number(val) || 4);
+}
 
 function tuneMaterials(root, key) {
   const isGhost = key.startsWith('ghost_') || key.startsWith('boss_') || key === 'char_main_chudail';
@@ -68,8 +76,12 @@ function tuneMaterials(root, key) {
       mat.vertexColors = true;
     }
     mat.side = THREE.DoubleSide;
-    mat.roughness = isGhost ? 0.5 : 0.78;
-    mat.metalness = key.includes('coin') || key.includes('locket') ? 0.45 : 0.08;
+    // Matte-stylized Vice City crispness (0.7 - 0.85 roughness, no blurry cheap plastic)
+    mat.roughness = isGhost ? 0.68 : 0.78;
+    mat.metalness = key.includes('coin') || key.includes('locket') ? 0.38 : 0.06;
+    if (mat.map) { mat.map.anisotropy = maxAnisotropy; mat.map.needsUpdate = true; }
+    if (mat.emissiveMap) { mat.emissiveMap.anisotropy = maxAnisotropy; mat.emissiveMap.needsUpdate = true; }
+    if (mat.roughnessMap) { mat.roughnessMap.anisotropy = maxAnisotropy; mat.roughnessMap.needsUpdate = true; }
     if (isGhost) {
       mat.emissive = new THREE.Color(
         key === 'char_main_chudail' ? 0x3b0614
@@ -85,6 +97,29 @@ function tuneMaterials(root, key) {
     }
     mat.needsUpdate = true;
   });
+}
+
+export function makeExclamationSprite() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.95)';
+  ctx.beginPath();
+  ctx.arc(32, 32, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fffbeb';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#1f0b05';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('!', 32, 34);
+  const tex = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sp.scale.set(0.75, 0.75, 1);
+  return sp;
 }
 
 function makeLabelSprite(text) {

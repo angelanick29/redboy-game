@@ -90,7 +90,7 @@ html, body {
   padding: 16px;
 }
 
-.start-card, .intro-card, .ending-card {
+.start-card, .intro-card, .ending-card, .defeat-card {
   max-width: 560px;
   width: 100%;
   background: var(--glass);
@@ -100,6 +100,38 @@ html, body {
   text-align: center;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
 }
+.defeat-card {
+  border-color: rgba(239, 68, 68, 0.65);
+  box-shadow: 0 0 55px rgba(239, 68, 68, 0.25);
+}
+.defeat-title { font-size: 28px; color: #fca5a5; margin: 6px 0 8px; }
+.defeat-text { font-size: 13.5px; color: #e2e8f0; line-height: 1.5; margin-bottom: 14px; }
+.defeat-buttons { display: flex; flex-direction: column; gap: 9px; align-items: stretch; }
+.stat-num { font-size: 10.5px; font-weight: 700; min-width: 48px; text-align: right; }
+.hp-fill.low { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+.stamina-row { padding: 3px 9px; }
+.stamina-tag { color: var(--cyan); font-size: 9px; }
+.stamina-track { height: 5px; }
+.stamina-fill { height: 100%; background: linear-gradient(90deg, #06b6d4, #67e8f9); transition: width 0.08s linear; }
+.floating-numbers { position: fixed; inset: 0; pointer-events: none; z-index: 22; overflow: hidden; }
+.float-num {
+  position: absolute; font-weight: 900; font-size: 14px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  transform: translate(-50%, -50%);
+  animation: floatUp 0.85s ease-out forwards;
+  white-space: nowrap;
+}
+.float-num.dmg { color: #fb923c; }
+.float-num.crit { color: #fef08a; font-size: 16px; }
+.float-num.heal { color: #34d399; }
+.float-num.coin { color: #facc15; }
+.float-num.player-dmg { color: #f87171; font-size: 17px; }
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+  25% { transform: translate(-50%, -95%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -185%) scale(0.9); }
+}
+.danger-flash.hit { box-shadow: inset 0 0 120px 55px rgba(239, 68, 68, 0.92); animation: none; opacity: 0.95; }
 
 .game-badge {
   display: inline-block;

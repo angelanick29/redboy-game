@@ -50,6 +50,11 @@ class SoundFX {
     this._tone(base * 1.5, base * 1.5, 0.25, 'triangle', 0.05);
   }
   horrorThud() { this._tone(110, 38, 0.35, 'sawtooth', 0.18); }
+  warningBeep() {
+    this._tone(660, 520, 0.09, 'square', 0.09);
+    setTimeout(() => this._tone(740, 580, 0.09, 'square', 0.08), 110);
+  }
+  hitSpark() { this._tone(480, 180, 0.08, 'triangle', 0.11); }
   fogClear() {
     this._tone(293, 440, 0.42, 'sine', 0.12);
     setTimeout(() => this._tone(440, 587, 0.55, 'sine', 0.11), 160);

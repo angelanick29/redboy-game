@@ -13,16 +13,17 @@ export const INTRO_BEATS = [
 ];
 
 export const FOG_ZONE_CONFIGS = [
-  { id: 1, name: 'Zone 1: Gaon & Baba (Light)', color: 0x0b1224, near: 20, far: 62, density: 0.012 },
-  { id: 2, name: 'Zone 2: Chauraha & Mandir (Med)', color: 0x080f22, near: 14, far: 50, density: 0.018 },
-  { id: 3, name: 'Zone 3: Deep Jungle & Theater', color: 0x070a18, near: 10, far: 44, density: 0.024 },
-  { id: 4, name: 'Zone 4: Purnima Boss Arena', color: 0x1c050d, near: 6, far: 36, density: 0.03 }
+  { id: 1, name: 'Zone 1: Gaon & Baba (Light)', color: 0x050916, near: 14, far: 48, density: 0.018 },
+  { id: 2, name: 'Zone 2: Chauraha & Mandir (Med)', color: 0x040814, near: 10, far: 40, density: 0.024 },
+  { id: 3, name: 'Zone 3: Deep Jungle & Theater', color: 0x040611, near: 8, far: 34, density: 0.03 },
+  { id: 4, name: 'Zone 4: Purnima Boss Arena', color: 0x160309, near: 5, far: 28, density: 0.036 }
 ];
 
 export function createInitialGameState() {
   return {
     started: false,
     ended: false,
+    defeated: false,
     hp: 100,
     maxHp: 100,
     torchOn: true,
@@ -50,10 +51,10 @@ export function createInitialGameState() {
     // Combat / Boss states
     activeEnemy: null, // { id, name, hp, maxHp, stunned, telegraph, attackTimer, isChudail }
     enemies: {
-      ghost_main_info: { name: 'MAIN INFO ATMA', hp: 100, maxHp: 100, alive: true, stun: 0, telegraph: 0, timer: 2.2 },
-      boss_sub_01: { name: 'CHHAYA RAKSHAK', hp: 110, maxHp: 110, alive: true, stun: 0, telegraph: 0, timer: 2.0 },
-      boss_sub_02: { name: 'JUNGLE SAAYA', hp: 110, maxHp: 110, alive: true, stun: 0, telegraph: 0, timer: 2.4 },
-      char_main_chudail: { name: 'MAIN CHUDAIL', hp: 180, maxHp: 180, alive: true, stun: 0, telegraph: 0, timer: 2.6 }
+      ghost_main_info: { name: 'MAIN INFO ATMA', hp: 160, maxHp: 160, alive: true, stun: 0, telegraph: 0, timer: 2.0, damage: 18 },
+      boss_sub_01: { name: 'CHHAYA RAKSHAK', hp: 200, maxHp: 200, alive: true, stun: 0, telegraph: 0, timer: 1.9, damage: 22 },
+      boss_sub_02: { name: 'JUNGLE SAAYA', hp: 210, maxHp: 210, alive: true, stun: 0, telegraph: 0, timer: 1.8, damage: 24 },
+      char_main_chudail: { name: 'MAIN CHUDAIL', hp: 320, maxHp: 320, alive: true, stun: 0, telegraph: 0, timer: 1.7, damage: 28 }
     },
     chantCount: 0,
     chantReadyToSeal: false,
@@ -394,17 +395,84 @@ export class GameLogic {
     return true;
   }
 
+  healPlayer(amount, label = 'Prasad / Healing Water') {
+    const s = this.state;
+    const before = s.hp;
+    s.hp = Math.min(s.maxHp, s.hp + amount);
+    const gained = Math.round(s.hp - before);
+    sfx.coinChime();
+    this.hooks.onToast?.(`+${gained || amount} HP (${label})!`);
+    this._syncUi();
+  }
+
   damagePlayer(dmg) {
     const s = this.state;
-    if (s.invulnTimer > 0 || s.ended) return;
+    if (s.invulnTimer > 0 || s.ended || s.defeated) return;
     s.hp = Math.max(0, s.hp - dmg);
-    s.invulnTimer = 0.7;
+    s.invulnTimer = 0.65;
     sfx.horrorThud();
+    this.hooks.onHit?.(dmg);
     if (s.hp <= 0) {
-      // Gentle mobile prototype respawn with full HP at current zone
-      s.hp = s.maxHp;
-      this.hooks.onToast?.('Redboy recovered! Dodge when the red flash warns you!');
+      s.defeated = true;
+      this.hooks.onDefeat?.();
     }
+    this._syncUi();
+  }
+
+  reviveFree() {
+    const s = this.state;
+    s.hp = s.maxHp;
+    s.defeated = false;
+    s.invulnTimer = 2.6;
+    sfx.fogClear();
+    this.hooks.onRevive?.('free');
+    this.hooks.onToast?.('Revived at 100/100 HP! Enemies pushed back!');
+    this._syncUi();
+  }
+
+  reviveWithCoins() {
+    const s = this.state;
+    if (s.inventory.coins < 2) {
+      this.hooks.onToast?.('Need 2 coins! Use Free Health Revive instead.');
+      return false;
+    }
+    s.inventory.coins -= 2;
+    s.hp = s.maxHp;
+    s.inventory.rakh = Math.min(12, s.inventory.rakh + 3);
+    s.inventory.paani = Math.min(12, s.inventory.paani + 3);
+    s.defeated = false;
+    s.invulnTimer = 3.0;
+    sfx.mantraBell();
+    this.hooks.onRevive?.('coins');
+    this.hooks.onToast?.('Full HP +3 Rakh +3 Paani! Keep fighting!');
+    this._syncUi();
+    return true;
+  }
+
+  restartCurrentMission() {
+    const s = this.state;
+    s.hp = s.maxHp;
+    s.defeated = false;
+    s.invulnTimer = 2.0;
+    s.inventory.rakh = Math.max(s.inventory.rakh, 6);
+    s.inventory.paani = Math.max(s.inventory.paani, 6);
+    const activeId = s.step === 'meet_info_atma' ? 'ghost_main_info'
+      : s.step === 'boss_sub_01' ? 'boss_sub_01'
+      : s.step === 'boss_sub_02' ? 'boss_sub_02'
+      : s.step === 'boss_chudail' ? 'char_main_chudail'
+      : null;
+    if (activeId && s.enemies[activeId]) {
+      s.enemies[activeId].hp = s.enemies[activeId].maxHp;
+      s.enemies[activeId].stun = 0;
+      s.enemies[activeId].telegraph = 0;
+      if (activeId === 'char_main_chudail') {
+        s.chantCount = 0;
+        s.chantReadyToSeal = false;
+      }
+    }
+    sfx.fogClear();
+    this.hooks.onRevive?.('restart');
+    this.hooks.onToast?.('Mission restarted at full HP!');
     this._syncUi();
   }
 

@@ -66,7 +66,12 @@
       <div class="stat-bar-row">
         <span class="stat-tag">HP</span>
         <div class="hp-track"><div id="hp-fill" class="hp-fill" style="width:100%"></div></div>
-        <span id="hp-text" class="stat-num">100</span>
+        <span id="hp-text" class="stat-num">100/100</span>
+      </div>
+      <div class="stat-bar-row stamina-row">
+        <span class="stat-tag stamina-tag">STM</span>
+        <div class="hp-track stamina-track"><div id="stamina-fill" class="stamina-fill" style="width:100%"></div></div>
+        <span id="stamina-text" class="stat-num">RDY</span>
       </div>
       <div class="quest-box">
         <div class="quest-top">
@@ -110,6 +115,9 @@
       </div>
     </div>
 
+    <!-- Floating Damage / Coin Numbers Layer -->
+    <div id="floating-numbers" class="floating-numbers"></div>
+
     <!-- Toast Notification -->
     <div id="game-toast" class="game-toast hidden"></div>
 
@@ -146,6 +154,20 @@
       <div id="dialogue-speaker" class="dialogue-speaker">Baba</div>
       <p id="dialogue-text" class="dialogue-text"></p>
       <button id="btn-dialogue-next" class="btn-primary sm">Continue →</button>
+    </div>
+  </div>
+
+  <!-- DEFEAT / CLAIM HEALTH & REVIVE MODAL -->
+  <div id="screen-defeat" class="overlay-screen hidden">
+    <div class="defeat-card">
+      <div class="game-badge">DEFEATED</div>
+      <h2 class="defeat-title">Redboy Fell!</h2>
+      <p class="defeat-text">The dark spirits overwhelmed you. Claim healing to revive and push them back, or restart this mission.</p>
+      <div class="defeat-buttons">
+        <button id="btn-revive-free" class="btn-primary">CLAIM FREE HEALTH (REVIVE)</button>
+        <button id="btn-revive-coins" class="btn-secondary">SPEND 2 🪙 (FULL HP + RAKH/PAANI)</button>
+        <button id="btn-restart-mission" class="btn-ghost">RESTART MISSION</button>
+      </div>
     </div>
   </div>
 
